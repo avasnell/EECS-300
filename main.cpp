@@ -13,9 +13,9 @@
 
 uint32_t is_pressed();
 void init_non_vol_storage();
-void update_non_vol_count();
+void update_counts();
 void update_button_count();
-
+void update_non_vol_count();
 void init_non_vol_count();
 
 volatile uint32_t wifi_count = 0;
@@ -27,7 +27,6 @@ void setup() {
   // put your setup code here, to run once:
   thermalsetup();
   pinMode(BUTTON_PIN, INPUT);
-  Serial.begin(921600);
   init_wifi_task();
   init_non_vol_count();//initializes nonvolatile memory and retrieves latest count
   INIT_SHARED_VARIABLE(x, wifi_count);//init shared variable used to tranfer info to WiFi core
@@ -35,24 +34,34 @@ void setup() {
 
 void loop() {
   // put your main code here, to run repeatedly:
-  thermalloop();
-  //check if Boot button has been pressed and update values if needed
-  if(is_pressed())
-  {
-    ++wifi_count;
-  }
+  //check if count changed
+  wifi_count = thermalloop();
+  Serial.println(wifi_count);
+
+  // if(is_pressed())
+  // {
+  //   ++wifi_count;
+  // }
+
+
   if (flag) {
     wifi_count=0;
+    count_set(0);
+    flag=false;
   }
 
-  update_button_count();//update shared variable x (shared with WiFi task)
-  update_non_vol_count();//updates nonvolatile count 
+  update_non_vol_count();
+  update_button_count();
+ // update_counts();
 
   Serial.println(wifi_count);
 }
 
+/*
+// i know it's not a physical button bear with me
 uint32_t is_pressed()
 {
+  thermalloop();
   if(!digitalRead(BUTTON_PIN))
   {
     delay(10);//software debouncing
@@ -64,6 +73,7 @@ uint32_t is_pressed()
   }
   return 0;
 }
+*/
 
 //initializes nonvolatile memory and retrieves latest count
 void init_non_vol_count()
@@ -72,9 +82,28 @@ void init_non_vol_count()
   wifi_count = nonVol.getUInt("count", 0);//attempts to retrieve "count" from nonVolData, sets it 0 if not found
 }
 
+// update count to send over wifi
+/*void update_counts() {
+  if (flag) {
+    wifi_count=0;
+    count_set(0);
+    flag=false;
+  }
+  nonVol.putUInt("count", wifi_count);//write count to nonvolatile memory
+
+  //minimized time spend holding semaphore
+  LOCK_SHARED_VARIABLE(x);
+  x.value = wifi_count;
+  UNLOCK_SHARED_VARIABLE(x);  
+}*/
+
 //updates nonvolatile memery with lates value of count
 void update_non_vol_count()
 {
+  if (flag) {
+    wifi_count=0;
+    flag=false;
+  }
   nonVol.putUInt("count", wifi_count);//write count to nonvolatile memory
 }
 
@@ -82,6 +111,11 @@ void update_non_vol_count()
 //under the hood, this implementation uses a semaphore to arbitrate access to x.value
 void update_button_count()
 {
+  if (flag) {
+    wifi_count=0;
+    flag=false;
+  }
+
   //minimized time spend holding semaphore
   LOCK_SHARED_VARIABLE(x);
   x.value = wifi_count;

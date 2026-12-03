@@ -4,7 +4,6 @@
 #include <queue>
 #include <map>
 #include <algorithm>
-#include "wifi.h"
 #define BUTTON_PIN 0//boot button
 
 using namespace std;

@@ -45,7 +45,7 @@ void loop1()
 static void wireless_init()
 {
   #ifdef ENABLE_SERIAL_DEBUG_OUTPUTS
-    Serial.begin(115200);
+    Serial.begin(921600);
     Serial.println();
     Serial.println();
     Serial.print("Connecting to ");

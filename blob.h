@@ -3,8 +3,6 @@
 #include <Arduino.h>
 #include <vector>
 
-// wifi
-#include "wifi.h"
 using namespace std;
 
 
@@ -52,7 +50,7 @@ typedef struct{
     int count;
 } Counter;
 
-vector<Blob> blobs_in_bb; //what blobs are currently present in a big blob
+//vector<Blob> blobs_in_bb; //what blobs are currently present in a big blob
 void print_vector_of_Blobs(vector<Blob> vector_blobs);
 bool track_blob_direction (int previous_x_cent, int current_x_cent);
 vector<Blob> get_Blobs(Frame& frame);
