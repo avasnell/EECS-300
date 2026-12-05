@@ -9,7 +9,6 @@
 #include <fstream>
 #include <queue>
 #include <string>
-#include "WirelessCommunication.h"
 
 #define EMMISIVITY 0.95
 #define TA_SHIFT 8 
@@ -79,13 +78,8 @@ uint32_t thermalloop() {
   //readTempValues();
   //readTemp_and_PrintOutput();
   readBlobs_from_Frame();
-  Serial.println("count in loop: "+ counter.count);
   return counter.count;
  
-}
-
-void count_set(int value){
-  counter.count=value;
 }
 
 void readTempValues() {

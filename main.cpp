@@ -13,9 +13,9 @@
 
 uint32_t is_pressed();
 void init_non_vol_storage();
-void update_counts();
-void update_button_count();
 void update_non_vol_count();
+void update_button_count();
+
 void init_non_vol_count();
 
 volatile uint32_t wifi_count = 0;
@@ -36,7 +36,6 @@ void loop() {
   // put your main code here, to run repeatedly:
   //check if count changed
   wifi_count = thermalloop();
-  Serial.println(wifi_count);
 
   // if(is_pressed())
   // {
@@ -46,13 +45,10 @@ void loop() {
 
   if (flag) {
     wifi_count=0;
-    count_set(0);
-    flag=false;
   }
 
-  update_non_vol_count();
-  update_button_count();
- // update_counts();
+  update_button_count();//update shared variable x (shared with WiFi task)
+  update_non_vol_count();//updates nonvolatile count 
 
   Serial.println(wifi_count);
 }
@@ -81,21 +77,6 @@ void init_non_vol_count()
   nonVol.begin("nonVolData", false);//Create a “storage space” in the flash memory called "nonVolData" in read/write mode
   wifi_count = nonVol.getUInt("count", 0);//attempts to retrieve "count" from nonVolData, sets it 0 if not found
 }
-
-// update count to send over wifi
-/*void update_counts() {
-  if (flag) {
-    wifi_count=0;
-    count_set(0);
-    flag=false;
-  }
-  nonVol.putUInt("count", wifi_count);//write count to nonvolatile memory
-
-  //minimized time spend holding semaphore
-  LOCK_SHARED_VARIABLE(x);
-  x.value = wifi_count;
-  UNLOCK_SHARED_VARIABLE(x);  
-}*/
 
 //updates nonvolatile memery with lates value of count
 void update_non_vol_count()
